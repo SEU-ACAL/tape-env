@@ -15,6 +15,11 @@ class FDIPMegaBoomV3Config extends Config(
   new chipyard.config.WithSystemBusWidth(128) ++
   new chipyard.config.AbstractConfig)
 
+/** FDIP with incremental folded PHR; the original FDIP config stays available. */
+class FDIPMegaBoomV3FoldedHistConfig extends Config(
+  new boom.fdip.common.WithFDIPFoldedHistory ++
+  new FDIPMegaBoomV3Config)
+
 /** FDIP Mega BOOM configuration with Spike commit cosimulation enabled. */
 class FDIPMegaBoomV3CosimConfig extends Config(
   new chipyard.harness.WithCospike ++
