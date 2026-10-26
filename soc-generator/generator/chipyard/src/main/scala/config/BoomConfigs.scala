@@ -11,13 +11,18 @@ class SmallBoomV3Config extends Config(
   * pipeline, and FDIP-specific branch prediction path.
   */
 class FDIPMegaBoomV3Config extends Config(
+  new boom.fdip.common.WithFDIPFoldedHistory ++
   new boom.fdip.common.WithNMegaBooms(1) ++
   new chipyard.config.WithSystemBusWidth(128) ++
   new chipyard.config.AbstractConfig)
 
-/** FDIP with incremental folded PHR; the original FDIP config stays available. */
+/** Legacy config name; folded PHR is now enabled by FDIPMegaBoomV3Config. */
 class FDIPMegaBoomV3FoldedHistConfig extends Config(
-  new boom.fdip.common.WithFDIPFoldedHistory ++
+  new FDIPMegaBoomV3Config)
+
+/** Frontend synthesis variant without FetchBuffer debug PC/instruction state. */
+class FDIPMegaBoomV3NoFetchDebugConfig extends Config(
+  new boom.fdip.common.WithFDIPFetchBufferDebug(false) ++
   new FDIPMegaBoomV3Config)
 
 /** FDIP Mega BOOM configuration with Spike commit cosimulation enabled. */
