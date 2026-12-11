@@ -16,6 +16,11 @@ class FDIPMegaBoomV3Config extends Config(
   new chipyard.config.WithSystemBusWidth(128) ++
   new chipyard.config.AbstractConfig)
 
+/** FDIP Mega with one full-line data SRAM per ICache way. */
+class FDIPMegaBoomV3ICacheOneBankConfig extends Config(
+  new boom.fdip.common.WithFDIPICacheBanks(1) ++
+  new FDIPMegaBoomV3Config)
+
 /** Legacy config name; folded PHR is now enabled by FDIPMegaBoomV3Config. */
 class FDIPMegaBoomV3FoldedHistConfig extends Config(
   new FDIPMegaBoomV3Config)
