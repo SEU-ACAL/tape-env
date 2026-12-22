@@ -24,6 +24,9 @@ TSMC28_SRAM_SIM_FILELIST ?= $(build_dir)/tsmc28_sram_sim.f
 TSMC28_SRAM_SIM_PREPROC_DEFINES ?= +define+UNIT_DELAY +define+no_warning
 TSMC28_SRAM_CONFIG_STAMP ?= $(build_dir)/.tsmc28-sram-config.stamp
 
+ifneq ($(filter $(CONFIG),TapeoutConfig PebbleRocketConfig),)
+EXTRA_GENERATOR_REQS += $(base_dir)/generator/buckyball/src/examples/chips/pebble/configs/generated/chip.pb
+endif
 SMIC180_SRAM_ROOT ?= /data2/smic180/SRAM/S018SP_v0p1pc_CDK/SMIC180_S018SP_v0p1c_20260722
 SMIC180_SRAM_MDF ?= $(base_dir)/generator/chipyard/vlsi/smic180_sram_library.mdf.json
 SMIC180_SRAM_SIM_SOURCES ?= $(base_dir)/generator/chipyard/vlsi/smic180_sram_sim.sources
@@ -151,6 +154,10 @@ $(TSMC28_SRAM_SIM_FILELIST): $(TSMC28_SRAM_SIM_SOURCES) $(TSMC28_SRAM_CONFIG_STA
 
 ifeq ($(USE_SMIC180_SRAM),1)
 TOP_MACROCOMPILER_MODE := --library $(SMIC180_SRAM_MDF) --mode strict
+# Keep the 512x64 masked D-cache on eight 512x8 macros.
+ifneq ($(filter $(CONFIG),$(SMIC180_TAPEOUT_CONFIGS)),)
+TOP_MACROCOMPILER_MODE += --cost-func ExactDepthMetric
+endif
 EXT_FILELISTS += $(SMIC180_SRAM_SIM_FILELIST)
 EXTRA_SIM_FLAGS += $(SMIC180_SRAM_SIM_FLAGS)
 endif

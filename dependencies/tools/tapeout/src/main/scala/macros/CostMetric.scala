@@ -145,6 +145,18 @@ object DefaultMetric extends CostMetric with CostMetricCompanion {
   override def construct(m: Map[String, String]): CostMetric = DefaultMetric
 }
 
+/** Allow width slicing but avoid extra address decoding and read muxes
+  * from stacking shallower memories on timing-sensitive paths.
+  */
+object ExactDepthMetric extends CostMetric with CostMetricCompanion {
+  override def cost(mem: Macro, lib: Macro): Option[Double] =
+    if (mem.src.depth == lib.src.depth) DefaultMetric.cost(mem, lib) else None
+
+  override def commandLineParams() = Map.empty[String, String]
+  override def name() = "ExactDepthMetric"
+  override def construct(m: Map[String, String]): CostMetric = ExactDepthMetric
+}
+
 object MacroCompilerUtil {
   import java.io._
   import java.util.Base64
@@ -183,6 +195,7 @@ object CostMetric {
   registerCostMetric(OldMetric)
   registerCostMetric(ExternalMetric)
   registerCostMetric(DefaultMetric)
+  registerCostMetric(ExactDepthMetric)
 
   /** Register a cost metric.
     * @param createFuncHelper Companion object to fetch the name and construct

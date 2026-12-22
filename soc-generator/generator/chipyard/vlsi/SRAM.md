@@ -29,8 +29,8 @@ make -C soc-generator SIM=vcs USE_TSMC28_SRAM=1 verilog
 make -C soc-generator SIM=vcs CONFIG=TapeoutConfig verilog
 ```
 
-位于 `chipyard.mk` 默认路径的 SMIC 库提供 Tapeout 配置所使用的六种宏尺寸，以及 Pebble Buckyball 的 `32x128`、`64x128`（带 `BWEN`）。宏采用
-`CLK/CEN/WEN/A/D/Q` 接口，其中 `CEN` 和 `WEN` 为低有效。`chipyard_sram_64x128` 另有低有效 `BWEN` 位写使能。`smic180_sram_sim.sources` 会展开为
+SMIC 库需要提供 Tapeout 配置所使用的六种宏尺寸，以及 Pebble Buckyball 的 `64x128`、`256x64`（带 `BWEN`）。宏采用
+`CLK/CEN/WEN/A/D/Q` 接口，其中 `CEN` 和 `WEN` 为低有效。`chipyard_sram_256x64` 另有低有效 `BWEN` 位写使能。`smic180_sram_sim.sources` 会展开为
 对应 Verilog 模型。默认 `SMIC180_SRAM_SIM_FLAGS=+notimingcheck` 保留功能仿真并关闭库的时序
 检查；时序签核应使用 SDF 或 STA。可通过 `SMIC180_SRAM_ROOT`、`SMIC180_SRAM_MDF`、
 `SMIC180_SRAM_SIM_SOURCES` 与 `SMIC180_SRAM_SIM_FLAGS` 适配其他库交付版本。
@@ -66,9 +66,11 @@ sed -n '1,200p' \
 chipyard.harness.TestHarness.TapeoutConfig.top.mems.conf
 ```
 
-当前配置需要 Rocket 的 `32x21`、`512x8`、`512x32`、`512x64`、`64x21`、`64x22`，以及
-Pebble scratchpad 的 `64x128`（`64x128` mrw、`mask_gran=8`，由 bit-write `BWEN` 宏承接，每 bank 一颗）和
-SMatMul/Im2col 的 `32x128`。其中 64-bit masked D-cache 会分解为八个 `512x8` 宏。严格模式下，所选库的 MDF、仿真 Verilog
+当前配置需要 Rocket 的 `32x22`、`512x8`、`512x32`、`512x64`、`64x21`、`64x22`，以及
+Pebble scratchpad 的 `256x64`（`256x64` mrw、`mask_gran=8`，由 bit-write `BWEN` 宏承接，每 bank 一颗）和
+SMatMul 累加器的 `64x128`。8 个 scratchpad bank 共 16 KiB。累加器每行存储 8 个 INT32，
+整个 `64x256` 存储器映射为两颗 `64x128` 宏。Im2col 的两个 `64x8` 行缓冲各映射为一颗 `64x21`。
+Tapeout 配置使用 `ExactDepthMetric`，使 64-bit masked D-cache 继续映射为八颗 `512x8` 宏。严格模式下，所选库的 MDF、仿真 Verilog
 filelist 和物理交付物必须覆盖这些规格。
 
 若使用独立的 TSMC28 宏库交付，在命令中同时覆盖三个变量：
