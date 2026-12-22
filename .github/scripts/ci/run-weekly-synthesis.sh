@@ -220,7 +220,7 @@ write_sram_summary() {
     fi
 
     # Count instantiations, rather than declarations, in the final DC netlist.
-    macro_counts="$(rg -o -P '^\s*\Kchipyard_sram_\d+x\d+(?=\s+[A-Za-z_]\w*\s*\()' "${netlist}" | sort | uniq -c || true)"
+    macro_counts="$(rg -o -P '^\s*\Kchipyard_sram_\w+(?=\s+[A-Za-z_]\w*\s*\()' "${netlist}" | sort | uniq -c || true)"
     if [[ -z "${macro_counts}" ]]; then
       echo "| Status | Value |"
       echo "| --- | ---: |"

@@ -6,4 +6,5 @@ chipyard_sram_64x22/chipyard_sram_64x22.v
 chipyard_sram_512x8/chipyard_sram_512x8.v
 chipyard_sram_512x32/chipyard_sram_512x32.v
 chipyard_sram_512x64/chipyard_sram_512x64.v
+chipyard_sram_512x64_bw_mux4/chipyard_sram_512x64_bw_mux4.v
 chipyard_sram_1024x8/chipyard_sram_1024x8.v
