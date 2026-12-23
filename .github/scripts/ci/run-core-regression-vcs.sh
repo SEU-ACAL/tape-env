@@ -125,7 +125,11 @@ run_in_nix '
       grep -Fq "Hello World! chipyard_riscv64" "${CI_VCS_SIM_OUTPUT_DIR}/zephyr.log"
       ;;
     pebble-ctest)
-      mapfile -t tests < <(find "${CI_WORKLOAD_ROOT}/buckyball" -type f -name "bb-*.riscv" | sort)
+      # Pebble instruction encodings depend on the checked-out RTL and headers.
+      build_dir="${CI_RESULT_DIR}/pebble-build"
+      cmake -S applications/tests -B "${build_dir}" -DCMAKE_BUILD_TYPE=Release
+      cmake --build "${build_dir}" --target buckyball-ctests --parallel 4
+      mapfile -t tests < <(find "${build_dir}/buckyball" -type f -name "bb-*.riscv" | sort)
       [[ ${#tests[@]} -gt 0 ]]
       for test in "${tests[@]}"; do
         name="$(basename "${test}")"
