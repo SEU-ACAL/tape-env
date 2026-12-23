@@ -46,7 +46,8 @@ Linux。构建在标记为 `builder` 的自托管运行器执行，测试在标�
 
 手动触发时，`config` 下拉框只切换 VCS 回归到所选配置；Verilator 仍保持上述固定配置集合。
 
-回归软件在工作流外预先构建，并由两个运行器共享：
+Pebble 的指令编码依赖当前提交的 RTL 和头文件。Verilator 和 VCS 在各自的回归目录中从源码构建 `buckyball-ctests`。
+其余回归软件在工作流外预先构建，并由两个运行器共享：
 
 ```text
 /data2/ci-workloads/
